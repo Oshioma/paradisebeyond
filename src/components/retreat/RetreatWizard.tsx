@@ -20,7 +20,7 @@ import { prepareImageForUpload } from "@/lib/media/clientImage";
 import { CoHostManager } from "@/components/retreat/CoHostManager";
 import { SortablePhotoGrid } from "@/components/retreat/SortablePhotoGrid";
 import { HeroFocalPicker, HERO_RECOMMENDED } from "@/components/retreat/HeroFocalPicker";
-import { focalStyle } from "@/lib/images";
+import { focalStyle, slotKey } from "@/lib/images";
 import { flightsNoteDefault } from "@/components/experience/FlightsNote";
 import { OFFGRID_STEPS, OFFGRID_SUBMIT_STEP } from "@/lib/offgrid/schema";
 import { OffGridStepContent } from "@/components/offgrid/OffGridSteps";
@@ -38,6 +38,7 @@ export function RetreatWizard({
   categories,
   destinations,
   isLiveListing = false,
+  liveSlug,
   applicationBrief = "",
   draftId,
   isOwner = false,
@@ -46,6 +47,8 @@ export function RetreatWizard({
   categories: Opt[];
   destinations: { slug: string; name: string; country: string }[];
   isLiveListing?: boolean;
+  /** Slug of the published listing this draft edits, if any (to show its current photos). */
+  liveSlug?: string;
   applicationBrief?: string;
   draftId: string;
   isOwner?: boolean;
@@ -216,7 +219,7 @@ export function RetreatWizard({
           {offGrid ? (
             <OffGridStepContent step={step} draft={draft} set={set} setDraft={setDraft} categories={categories} validation={validation} router={router} go={go} draftId={draftId} isOwner={isOwner} isLiveListing={isLiveListing} />
           ) : (
-            <StepContent step={step} draft={draft} set={set} setDraft={setDraft} categories={categories} destinations={destinations} validation={validation} router={router} go={go} applicationBrief={applicationBrief} draftId={draftId} isOwner={isOwner} isLiveListing={isLiveListing} />
+            <StepContent step={step} draft={draft} set={set} setDraft={setDraft} categories={categories} destinations={destinations} validation={validation} router={router} go={go} applicationBrief={applicationBrief} draftId={draftId} isOwner={isOwner} isLiveListing={isLiveListing} liveSlug={liveSlug} />
           )}
         </div>
 
@@ -301,7 +304,7 @@ function addNights(iso: string, n: number): string {
 type SetFn = <K extends keyof RetreatDraft>(key: K, value: RetreatDraft[K]) => void;
 
 function StepContent({
-  step, draft, set, setDraft, categories, destinations, validation, router, go, applicationBrief, draftId, isOwner, isLiveListing,
+  step, draft, set, setDraft, categories, destinations, validation, router, go, applicationBrief, draftId, isOwner, isLiveListing, liveSlug,
 }: {
   step: number;
   draft: RetreatDraft;
@@ -316,6 +319,7 @@ function StepContent({
   draftId: string;
   isOwner: boolean;
   isLiveListing: boolean;
+  liveSlug?: string;
 }) {
   switch (step) {
     case 0:
@@ -485,15 +489,31 @@ function StepContent({
       );
     case 6:
       return (
-        <Field label="Signature activities" hint="The moments guests will remember.">
+        <Field label="Signature activities" hint="The moments guests will remember. Each one shows as a card with a photo — choose one, or leave it on automatic to use one of your retreat photos.">
           <div className="space-y-3">
-            {draft.highlights.map((h, i) => (
-              <div key={i} className="grid gap-3 rounded-xl border border-ink/10 p-4 sm:grid-cols-[1fr_2fr_auto]">
-                <input className={inp} placeholder="Daily beachfront yoga" value={h.title} onChange={(e) => updateArr(setDraft, "highlights", i, { title: e.target.value })} />
-                <input className={inp} placeholder="Two unhurried practices a day…" value={h.description} onChange={(e) => updateArr(setDraft, "highlights", i, { description: e.target.value })} />
-                <RemoveBtn onClick={() => set("highlights", draft.highlights.filter((_, j) => j !== i))} />
-              </div>
-            ))}
+            {draft.highlights.map((h, i) => {
+              // The live card for this activity uses the slot of its position
+              // among the non-blank activities (as publish numbers them).
+              const filled = (x: { title: string; description: string }) => Boolean(x.title?.trim() || x.description?.trim());
+              const liveIndex = filled(h) ? draft.highlights.slice(0, i).filter(filled).length : -1;
+              const currentUrl = liveSlug && liveIndex >= 0 ? `/api/img?seed=${encodeURIComponent(slotKey(`${liveSlug}-h${liveIndex}`))}&w=640&h=400` : undefined;
+              return (
+                <div key={i} className="space-y-3 rounded-xl border border-ink/10 p-4">
+                  <div className="grid gap-3 sm:grid-cols-[1fr_2fr_auto]">
+                    <input className={inp} placeholder="Daily beachfront yoga" value={h.title} onChange={(e) => updateArr(setDraft, "highlights", i, { title: e.target.value })} />
+                    <input className={inp} placeholder="Two unhurried practices a day…" value={h.description} onChange={(e) => updateArr(setDraft, "highlights", i, { description: e.target.value })} />
+                    <RemoveBtn onClick={() => set("highlights", draft.highlights.filter((_, j) => j !== i))} />
+                  </div>
+                  <ActivityPhoto
+                    draft={draft}
+                    slot={`activity-${i}`}
+                    chosenUrl={h.imageUrl}
+                    currentUrl={currentUrl}
+                    onChange={(u) => updateArr(setDraft, "highlights", i, { imageUrl: u || undefined })}
+                  />
+                </div>
+              );
+            })}
             <AddBtn onClick={() => set("highlights", [...draft.highlights, { title: "", description: "" }])}>Add an activity</AddBtn>
           </div>
         </Field>
@@ -885,6 +905,105 @@ export function Toggle({ label, on, onClick }: { label: string; on: boolean; onC
 export function AddBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return <button onClick={onClick} className="rounded-full border border-dashed border-ink/25 px-4 py-2 text-xs uppercase tracking-eyebrow text-ink-muted hover:border-ink/50 hover:text-ink">+ {children}</button>;
 }
+/**
+ * Photo for one "moments you'll remember" card. The host can pick one of the
+ * retreat's own photos, upload a new one or paste a link — or leave it on
+ * automatic (publish then picks from the gallery, and on a live listing keeps
+ * whatever the card already shows).
+ */
+function ActivityPhoto({
+  draft,
+  slot,
+  chosenUrl,
+  currentUrl,
+  onChange,
+}: {
+  draft: RetreatDraft;
+  slot: string;
+  chosenUrl?: string;
+  /** What the live listing shows for this card now, if it's published. */
+  currentUrl?: string;
+  onChange: (url: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const shown = chosenUrl || currentUrl;
+  // The retreat's own photos, deduped: gallery, hero, then hotel photos.
+  const choices = Array.from(new Set([
+    ...draft.galleryUrls,
+    draft.heroImageUrl,
+    ...(draft.hotels ?? []).flatMap((h) => h.images ?? []),
+  ].map((u) => (u ?? "").trim()).filter(Boolean)));
+
+  return (
+    <div className="flex flex-wrap items-start gap-4 sm:pl-0">
+      <div className="relative aspect-[16/10] w-40 flex-none overflow-hidden rounded-lg bg-sand-200">
+        {shown ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shown} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center px-2 text-center text-[0.65rem] text-ink-muted">Auto — from your photos</div>
+        )}
+      </div>
+      <div className="min-w-0 flex-1 space-y-2">
+        <p className="text-xs text-ink-muted">
+          {chosenUrl
+            ? "Your chosen photo for this activity."
+            : currentUrl
+              ? "The photo this card shows now. Choose a different one to replace it."
+              : "Automatic: one of your retreat photos is used. Choose one to pick it yourself."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            className="rounded-full border border-ink/15 px-3 py-1.5 text-[0.65rem] uppercase tracking-eyebrow text-ink-soft hover:border-ink/40"
+          >
+            {open ? "Close" : chosenUrl || currentUrl ? "Change photo" : "Choose photo"}
+          </button>
+          {chosenUrl && (
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              className="rounded-full px-3 py-1.5 text-[0.65rem] uppercase tracking-eyebrow text-ink-muted hover:text-ink"
+            >
+              {currentUrl ? "Keep current photo" : "Use automatic"}
+            </button>
+          )}
+        </div>
+        {open && (
+          <div className="space-y-3 rounded-lg border border-ink/10 p-3">
+            {choices.length > 0 && (
+              <div>
+                <p className="mb-2 text-[0.7rem] uppercase tracking-eyebrow text-ink-muted">Your retreat photos</p>
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+                  {choices.map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => { onChange(u); setOpen(false); }}
+                      aria-label="Use this photo"
+                      aria-pressed={u === chosenUrl}
+                      className={cn("aspect-square overflow-hidden rounded-md ring-offset-2 hover:opacity-90", u === chosenUrl && "ring-2 ring-clay-500")}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={u} alt="" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="grid gap-2 sm:grid-cols-[8rem_1fr] sm:items-start">
+              <PhotoUpload draftId={draft.id} slot={slot} url="" compact onUploaded={(u) => { onChange(u); setOpen(false); }} />
+              <UrlPasteRow onAdd={(u) => { onChange(u); setOpen(false); }} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** ↑ / ↓ buttons that move an entry one place within its list. */
 export function MoveBtns({ index, count, onMove, label }: { index: number; count: number; onMove: (to: number) => void; label: string }) {
   const btn = "flex h-8 w-7 items-center justify-center rounded-full text-ink-muted hover:bg-ink/5 hover:text-ink disabled:pointer-events-none disabled:opacity-25";

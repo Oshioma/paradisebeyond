@@ -28,6 +28,9 @@ export interface RetreatDeparture {
 export interface RetreatHighlight {
   title: string;
   description: string;
+  /** Photo the host chose for this activity. Unset = picked automatically
+   *  from the retreat's photos on publish (and kept on later publishes). */
+  imageUrl?: string;
 }
 export interface RetreatItineraryDay {
   day: number;

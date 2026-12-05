@@ -329,6 +329,16 @@ export async function publishDraft(draft: RetreatDraft, actingUserId: string): P
   if (heroUrl) overrides.push({ seed: slotKey(`${slug}-hero`), url: heroUrl, updated_at: stamp });
   galleryUrls.forEach((url, i) => overrides.push({ seed: slotKey(`${slug}-g${i}`), url, updated_at: stamp }));
 
+  // A photo the host explicitly chose for an activity always wins, replacing
+  // whatever that slot showed before. (Same filter as buildContent, so index i
+  // lines up with content.highlights[i] and its `${slug}-h${i}` seed.)
+  const chosen = (draft.highlights ?? [])
+    .filter((h) => h.title?.trim() || h.description?.trim())
+    .map((h) => (h.imageUrl ?? "").trim());
+  content.highlights.forEach((h, i) => {
+    if (chosen[i]) overrides.push({ seed: slotKey(h.imageSeed), url: chosen[i], updated_at: stamp });
+  });
+
   // Seed each highlight's own slot once from the uploaded photo pool (gallery,
   // else hero), cycled so the "moments" cards start populated and differ. Never
   // overwrite a photo already set for a highlight (e.g. one the host chose in
@@ -340,7 +350,7 @@ export async function publishDraft(draft: RetreatDraft, actingUserId: string): P
     const already = new Set(((existing ?? []) as { seed: string }[]).map((r) => r.seed));
     content.highlights.forEach((h, i) => {
       const seed = slotKey(h.imageSeed);
-      if (!already.has(seed)) overrides.push({ seed, url: pool[i % pool.length], updated_at: stamp });
+      if (!already.has(seed) && !chosen[i]) overrides.push({ seed, url: pool[i % pool.length], updated_at: stamp });
     });
   }
 

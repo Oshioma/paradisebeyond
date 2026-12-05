@@ -30,7 +30,8 @@ export default async function NewRetreatPage({ searchParams }: { searchParams: {
   // Is this draft already a live listing the host is reopening to edit? If so,
   // be explicit that changes go back for review and the live listing is safe
   // until then.
-  const isLiveListing = (await getManagedExperiences(user)).some((e) => e.retreatDraftId === id);
+  const liveListing = (await getManagedExperiences(user)).find((e) => e.retreatDraftId === id);
+  const isLiveListing = Boolean(liveListing);
   // The main host (owner) or an admin manages co-hosts; co-hosts can edit only.
   const isOwner = user.role === "admin" || !existing || (await ownsDraft(user.id, id));
   // For a brand-new draft, carry over what the host already told us in their
@@ -112,6 +113,7 @@ export default async function NewRetreatPage({ searchParams }: { searchParams: {
         categories={(offGrid ? categoriesFor("spendtimeoffgrid") : CATEGORIES).map((c) => ({ value: c.slug, label: categoryLabel(c) }))}
         destinations={DESTINATIONS.map((d) => ({ slug: d.slug, name: d.name, country: d.country }))}
         isLiveListing={isLiveListing}
+        liveSlug={liveListing?.slug}
         applicationBrief={applicationBrief}
         draftId={id}
         isOwner={isOwner}

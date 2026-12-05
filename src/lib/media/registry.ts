@@ -1,5 +1,6 @@
 import { slotKey } from "@/lib/images";
 import { EXPERIENCES } from "@/lib/data/experiences";
+import type { Experience } from "@/lib/types";
 import { HOSTS } from "@/lib/data/hosts";
 import { CATEGORIES, OFF_GRID_CATEGORIES } from "@/lib/data/categories";
 import { DESTINATIONS } from "@/lib/data/destinations";
@@ -49,6 +50,9 @@ export function getMediaGroups(
   // Real hosts (including ones created in the Desk) so their photo slots show up
   // here too — not just the built-in seed hosts. Deduped by image seed.
   hosts: { imageSeed: string; name: string }[] = HOSTS,
+  // Published listings (hosts' retreats from the database), so an admin can
+  // replace any live retreat's photos — not just the built-in demo ones.
+  experiences: Experience[] = EXPERIENCES,
 ): SlotGroup[] {
   const groups: SlotGroup[] = [];
 
@@ -84,14 +88,20 @@ export function getMediaGroups(
     ]),
   });
 
-  for (const e of EXPERIENCES) {
+  const seenExp = new Set<string>();
+  const expList = [...experiences, ...EXPERIENCES].filter((e) => {
+    if (seenExp.has(e.slug)) return false;
+    seenExp.add(e.slug);
+    return true;
+  });
+  for (const e of expList) {
     groups.push({
       title: `Experience · ${e.name}`,
       slots: [
         slot(e.heroImageSeed, "Hero", 2000, 1200),
         ...e.gallerySeeds.map((s, i) => slot(s, `Gallery ${i + 1}`)),
         ...e.highlights.map((hl) => slot(hl.imageSeed, `Highlight — ${hl.title}`, 640, 400)),
-        ...e.stay.imageSeeds.map((s, i) => slot(s, `Stay ${i + 1}`, 400, 400)),
+        ...(e.stay.imageSeeds ?? []).map((s, i) => slot(s, `Stay ${i + 1}`, 400, 400)),
       ],
     });
   }
