@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth/session";
 import { getMediaGroups } from "@/lib/media/registry";
 import { getAllOverrides, getAllOriginals, getDefaults } from "@/lib/media/store";
-import { getAllHosts } from "@/lib/data/repository";
+import { getAllExperiences, getAllHosts } from "@/lib/data/repository";
 import { MediaBulkActions } from "@/components/dashboard/MediaBulkActions";
 import { MediaSlotCard } from "@/components/dashboard/MediaSlotCard";
 
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function MediaPage() {
   await requireRole("admin", "/desk/media");
   const hosts = await getAllHosts();
-  const groups = getMediaGroups(hosts);
+  const groups = getMediaGroups(hosts, await getAllExperiences());
   const overrides = await getAllOverrides();
   const originals = await getAllOriginals();
   const hasDefaults = Object.keys((await getDefaults()).map).length > 0;
