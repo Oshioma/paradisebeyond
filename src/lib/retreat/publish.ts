@@ -1,6 +1,6 @@
 import { groupSizeOf, type RetreatDraft } from "@/lib/retreat/schema";
 import type { CategorySlug, Departure, Experience, ItineraryDay, RoomType } from "@/lib/types";
-import { slotKey } from "@/lib/images";
+import { cleanFocal, slotKey } from "@/lib/images";
 import { emptyOffGrid } from "@/lib/offgrid/types";
 
 /**
@@ -107,6 +107,7 @@ export function buildContent(draft: RetreatDraft, slug: string, hostSlugs: strin
     priceFromMinor: usdToMinor(draft.priceFromUsd),
     maxGroupSize: groupSizeOf(draft),
     heroImageSeed: heroSeed,
+    ...(cleanFocal(draft.heroFocal) ? { heroFocal: cleanFocal(draft.heroFocal) } : {}),
     gallerySeeds,
     forYouIf: (draft.idealGuest ?? []).filter(Boolean),
     story: (draft.story ?? []).filter(Boolean),
@@ -179,6 +180,7 @@ function buildOffGridContent(draft: RetreatDraft, slug: string, hostSlugs: strin
     priceFromMinor: amount,
     maxGroupSize: Math.max(1, ...departures.map((d) => d.capacity), 1),
     heroImageSeed: heroSeed,
+    ...(cleanFocal(draft.heroFocal) ? { heroFocal: cleanFocal(draft.heroFocal) } : {}),
     gallerySeeds,
     forYouIf: [],
     story: (draft.story ?? []).filter(Boolean),

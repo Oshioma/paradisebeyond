@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { hero, img } from "@/lib/images";
+import { hero, img, focalStyle } from "@/lib/images";
 import { formatFrom } from "@/lib/money";
 import { formatDateRange } from "@/lib/utils";
 import {
@@ -129,7 +129,7 @@ export default async function ExperiencePage({
       {/* Hero */}
       <section className="relative flex min-h-[80vh] items-end overflow-hidden">
         <Image
-          src={hero(e.heroImageSeed)}
+          src={hero(e.heroImageSeed)} style={focalStyle(e.heroFocal)}
           alt={e.name}
           fill
           priority

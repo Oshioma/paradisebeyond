@@ -81,3 +81,15 @@ describe("buildContent — host + basics", () => {
     expect(c.hostSlugs).toEqual(["amina-yusuf"]);
   });
 });
+
+describe("buildContent — hero focus point", () => {
+  it("carries the host's chosen focus point, clamped and rounded", () => {
+    const c = buildContent(draftWith({ heroFocal: { x: 30.4, y: 120 } }), "test-retreat", []);
+    expect(c.heroFocal).toEqual({ x: 30, y: 100 });
+  });
+
+  it("omits it when unset or centred", () => {
+    expect(buildContent(draftWith({}), "test-retreat", []).heroFocal).toBeUndefined();
+    expect(buildContent(draftWith({ heroFocal: { x: 50, y: 50 } }), "test-retreat", []).heroFocal).toBeUndefined();
+  });
+});

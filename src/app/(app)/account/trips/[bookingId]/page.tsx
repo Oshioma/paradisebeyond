@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getTrip, bookingDates } from "@/lib/data/bookings";
 import { getDestination } from "@/lib/data/destinations";
 import { getHost } from "@/lib/data/repository";
-import { hero, img, portrait } from "@/lib/images";
+import { hero, img, portrait, focalStyle } from "@/lib/images";
 import { formatMoney } from "@/lib/money";
 import { formatDateRange, formatFullDate } from "@/lib/utils";
 import { StatusPill } from "@/components/dashboard/StatusPill";
@@ -83,7 +83,7 @@ export default async function TripPage({
     <div>
       {/* Hero */}
       <section className="relative flex min-h-[38vh] items-end overflow-hidden">
-        <Image src={hero(trip.experience.heroImageSeed)} alt={trip.experience.name} fill priority sizes="100vw" className="object-cover" />
+        <Image src={hero(trip.experience.heroImageSeed)} style={focalStyle(trip.experience.heroFocal)} alt={trip.experience.name} fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-ink/20" />
         <div className="container-editorial relative w-full pb-8 pt-16">
           <Link href="/account" className="text-sm text-sand-100/80 hover:text-sand-50">← My Trips</Link>

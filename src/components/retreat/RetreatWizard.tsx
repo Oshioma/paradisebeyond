@@ -19,6 +19,8 @@ import { cn } from "@/lib/utils";
 import { prepareImageForUpload } from "@/lib/media/clientImage";
 import { CoHostManager } from "@/components/retreat/CoHostManager";
 import { SortablePhotoGrid } from "@/components/retreat/SortablePhotoGrid";
+import { HeroFocalPicker, HERO_RECOMMENDED } from "@/components/retreat/HeroFocalPicker";
+import { focalStyle } from "@/lib/images";
 import { flightsNoteDefault } from "@/components/experience/FlightsNote";
 import { OFFGRID_STEPS, OFFGRID_SUBMIT_STEP } from "@/lib/offgrid/schema";
 import { OffGridStepContent } from "@/components/offgrid/OffGridSteps";
@@ -595,8 +597,22 @@ function StepContent({
     case 12:
       return (
         <div className="space-y-6">
-          <Field label="Hero photo" hint="The one image that sells the whole experience.">
-            <PhotoUpload draftId={draft.id} slot="hero" url={draft.heroImageUrl} onUploaded={(u) => set("heroImageUrl", u)} onClear={() => set("heroImageUrl", "")} />
+          <Field label="Hero photo" hint={`The one image that sells the whole experience. Recommended: ${HERO_RECOMMENDED}.`}>
+            {draft.heroImageUrl ? (
+              <HeroFocalPicker
+                url={draft.heroImageUrl}
+                focal={draft.heroFocal}
+                onChange={(f) => set("heroFocal", f)}
+                onReplace={() => setDraft((d) => ({ ...d, heroImageUrl: "", heroFocal: undefined }))}
+              />
+            ) : (
+              <PhotoUpload
+                draftId={draft.id}
+                slot="hero"
+                url=""
+                onUploaded={(u) => setDraft((d) => ({ ...d, heroImageUrl: u, heroFocal: undefined }))}
+              />
+            )}
           </Field>
           <Field label="Gallery" hint="A handful of images that tell the story — select several at once to add them together. Drag to reorder (on a phone, press and hold first).">
             <SortablePhotoGrid
@@ -738,7 +754,7 @@ function Preview({ draft }: { draft: RetreatDraft }) {
       <div className="relative aspect-[16/9] bg-sand-200">
         {draft.heroImageUrl
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={draft.heroImageUrl} alt="" className="h-full w-full object-cover" />
+          ? <img src={draft.heroImageUrl} alt="" className="h-full w-full object-cover" style={focalStyle(draft.heroFocal)} />
           : <div className="flex h-full items-center justify-center text-ink-muted">Add a hero photo</div>}
       </div>
       <div className="p-6">

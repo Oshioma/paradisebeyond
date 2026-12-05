@@ -79,6 +79,7 @@ export function draftFromExperience(e: Experience, id: string): RetreatDraft {
     balanceDueDays: firstDep?.balanceDueDays ?? base.balanceDueDays,
     // Photos are populated by the caller (see startDraftFromSample).
     heroImageUrl: "",
+    ...(e.heroFocal ? { heroFocal: { ...e.heroFocal } } : {}),
     galleryUrls: [],
   };
 }

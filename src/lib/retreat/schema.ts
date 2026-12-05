@@ -102,6 +102,8 @@ export interface RetreatDraft {
   flightsNote?: string;
   // 13 Photos
   heroImageUrl: string;
+  /** Hero focus point in percent (0–100); unset = centre. */
+  heroFocal?: { x: number; y: number };
   galleryUrls: string[];
   // 14 Host profile
   hostName: string;

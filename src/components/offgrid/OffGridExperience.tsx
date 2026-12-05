@@ -5,7 +5,7 @@ import type { OffGridDetails } from "@/lib/offgrid/types";
 import { DIFFICULTY_LABEL, OFF_GRID_FACILITIES } from "@/lib/offgrid/types";
 import type { Review } from "@/lib/reviews/types";
 import { summarize } from "@/lib/reviews/types";
-import { hero, img, portrait } from "@/lib/images";
+import { hero, img, portrait, focalStyle } from "@/lib/images";
 import { getCategory } from "@/lib/data/categories";
 import {
   accommodationLine,
@@ -63,7 +63,7 @@ export function OffGridExperience({
       {/* Gallery */}
       <section className="relative">
         <div className="relative h-[52vh] min-h-[320px] w-full overflow-hidden sm:h-[64vh]">
-          <Image src={hero(e.heroImageSeed)} alt={e.name} fill priority sizes="100vw" className="object-cover" />
+          <Image src={hero(e.heroImageSeed)} style={focalStyle(e.heroFocal)} alt={e.name} fill priority sizes="100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-forest-900/50 via-transparent to-transparent" />
         </div>
       </section>

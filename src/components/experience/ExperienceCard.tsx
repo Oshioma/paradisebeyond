@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Experience } from "@/lib/types";
-import { img } from "@/lib/images";
+import { img, focalStyle } from "@/lib/images";
 import { micrositeUrl } from "@/lib/siteUrl";
 import { formatFrom } from "@/lib/money";
 import { formatDateRange } from "@/lib/utils";
@@ -41,7 +41,7 @@ export function ExperienceCard({
       <article className="flex h-full flex-col">
         <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl2 bg-sand-200">
           <Image
-            src={img(e.heroImageSeed, 900, 1125)}
+            src={img(e.heroImageSeed, 900, 1125)} style={focalStyle(e.heroFocal)}
             alt={e.name}
             fill
             sizes="(max-width: 768px) 90vw, (max-width: 1200px) 45vw, 30vw"

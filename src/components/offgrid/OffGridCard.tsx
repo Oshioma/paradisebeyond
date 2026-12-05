@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Experience } from "@/lib/types";
 import type { OffGridDetails } from "@/lib/offgrid/types";
-import { img } from "@/lib/images";
+import { img, focalStyle } from "@/lib/images";
 import { getCategory } from "@/lib/data/categories";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { BedIcon, MealIcon, SproutIcon } from "@/components/offgrid/icons";
@@ -29,7 +29,7 @@ export function OffGridCard({
       <article className="flex h-full flex-col overflow-hidden rounded-xl2 border border-ink/10 bg-sand-50 shadow-[0_10px_30px_-22px_rgba(20,35,25,0.5)] transition-shadow group-hover:shadow-[0_18px_40px_-22px_rgba(20,35,25,0.55)] group-focus-visible:ring-2 group-focus-visible:ring-forest-700">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-sand-200">
           <Image
-            src={img(e.heroImageSeed, 900, 675)}
+            src={img(e.heroImageSeed, 900, 675)} style={focalStyle(e.heroFocal)}
             alt={e.name}
             fill
             sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 30vw"

@@ -1,6 +1,7 @@
 "use client";
 
 import type { useRouter } from "next/navigation";
+import { HeroFocalPicker, HERO_RECOMMENDED } from "@/components/retreat/HeroFocalPicker";
 import type { RetreatDraft, validateForSubmit } from "@/lib/retreat/schema";
 import {
   DIFFICULTY_LABEL,
@@ -116,8 +117,22 @@ export function OffGridStepContent({
     case 2:
       return (
         <div className="space-y-6">
-          <Field label="Main photo" hint="The land at its best — the view travellers will fall for.">
-            <PhotoUpload draftId={draft.id} slot="hero" url={draft.heroImageUrl} onUploaded={(u) => set("heroImageUrl", u)} onClear={() => set("heroImageUrl", "")} />
+          <Field label="Main photo" hint={`The land at its best — the view travellers will fall for. Recommended: ${HERO_RECOMMENDED}.`}>
+            {draft.heroImageUrl ? (
+              <HeroFocalPicker
+                url={draft.heroImageUrl}
+                focal={draft.heroFocal}
+                onChange={(f) => set("heroFocal", f)}
+                onReplace={() => setDraft((d) => ({ ...d, heroImageUrl: "", heroFocal: undefined }))}
+              />
+            ) : (
+              <PhotoUpload
+                draftId={draft.id}
+                slot="hero"
+                url=""
+                onUploaded={(u) => setDraft((d) => ({ ...d, heroImageUrl: u, heroFocal: undefined }))}
+              />
+            )}
           </Field>
           <Field label="More photos" hint="The work, the food, the people, the evenings. Select several at once.">
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

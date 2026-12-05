@@ -6,7 +6,7 @@ import { getManagedExperiences } from "@/lib/data/repository";
 import { getHostBookings } from "@/lib/data/bookings";
 import { getDraft, listDraftsForHost } from "@/lib/retreat/store";
 import type { RetreatDraft } from "@/lib/retreat/schema";
-import { img } from "@/lib/images";
+import { img, focalStyle } from "@/lib/images";
 import { formatDateRange } from "@/lib/utils";
 import { formatFrom } from "@/lib/money";
 import { StatusPill } from "@/components/dashboard/StatusPill";
@@ -137,7 +137,7 @@ export default async function RetreatsPage({ searchParams }: { searchParams: { s
           <div key={e.slug} className="overflow-hidden rounded-xl2 border border-ink/10 bg-sand-50">
             <div className="flex flex-col sm:flex-row">
               <div className="relative h-40 w-full flex-none sm:h-auto sm:w-56">
-                <Image src={img(e.heroImageSeed, 400, 320)} alt={e.name} fill sizes="224px" className="object-cover" />
+                <Image src={img(e.heroImageSeed, 400, 320)} style={focalStyle(e.heroFocal)} alt={e.name} fill sizes="224px" className="object-cover" />
               </div>
               <div className="flex-1 p-6">
                 <div className="flex items-center justify-between">
