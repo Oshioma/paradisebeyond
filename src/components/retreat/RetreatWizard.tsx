@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { prepareImageForUpload } from "@/lib/media/clientImage";
 import { CoHostManager } from "@/components/retreat/CoHostManager";
+import { SortablePhotoGrid } from "@/components/retreat/SortablePhotoGrid";
 import { flightsNoteDefault } from "@/components/experience/FlightsNote";
 import { OFFGRID_STEPS, OFFGRID_SUBMIT_STEP } from "@/lib/offgrid/schema";
 import { OffGridStepContent } from "@/components/offgrid/OffGridSteps";
@@ -409,66 +410,41 @@ function StepContent({
                 <div className="ml-8">
                   <p className="mb-1 text-[0.7rem] uppercase tracking-eyebrow text-ink-muted">Photos of this property</p>
                   <p className="mb-2 text-xs text-ink-muted">
-                    Select several at once to add them together. Use ← → to order them — the first
-                    photo leads the carousel on your listing.
+                    Select several at once to add them together. Drag photos to reorder them (on a
+                    phone, press and hold first) — the first photo leads the carousel on your listing.
                   </p>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                    {(h.images ?? []).map((u, j) => {
-                      const shots = h.images ?? [];
-                      const reorder = (to: number) =>
-                        updateArr(setDraft, "hotels", i, { images: moveInArray(shots, j, to) });
-                      return (
-                        // The square lives on the wrapper, not the image, so a
-                        // dead link (easy to paste) still holds its tile and
-                        // keeps these controls where they belong.
-                        <div key={`${u}-${j}`} className="relative aspect-square overflow-hidden rounded-lg bg-sand-200">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={u} alt="" className="h-full w-full object-cover" />
-
-                          {/* Position, so the running order is readable at a glance. */}
-                          <span className="absolute left-1 top-1 rounded-full bg-ink/70 px-1.5 py-0.5 text-[0.55rem] font-semibold text-sand-50">
-                            {j + 1}
-                          </span>
-
-                          <button
-                            type="button"
-                            aria-label={`Remove photo ${j + 1}`}
-                            title="Remove"
-                            onClick={() => updateArr(setDraft, "hotels", i, { images: shots.filter((_, k) => k !== j) })}
-                            className="absolute right-1 top-1 rounded-full bg-ink/70 p-1 text-sand-50 hover:bg-ink"
-                          >
-                            <svg viewBox="0 0 20 20" aria-hidden className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-                              <path d="M5 5l10 10M15 5L5 15" />
-                            </svg>
-                          </button>
-
-                          <div className="absolute inset-x-1 bottom-1 flex justify-between">
-                            <NudgeBtn
-                              dir="left"
-                              disabled={j === 0}
-                              label={`Move photo ${j + 1} earlier`}
-                              onClick={() => reorder(j - 1)}
-                            />
-                            <NudgeBtn
-                              dir="right"
-                              disabled={j === shots.length - 1}
-                              label={`Move photo ${j + 1} later`}
-                              onClick={() => reorder(j + 1)}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                    <PhotoUpload
-                      draftId={draft.id}
-                      slot={`hotel-${i}-${(h.images ?? []).length}`}
-                      url=""
-                      compact
-                      multiple
-                      onUploaded={(u) => updateArr(setDraft, "hotels", i, { images: [...(h.images ?? []), u] })}
-                      onUploadedMany={(urls) => updateArr(setDraft, "hotels", i, { images: [...(h.images ?? []), ...urls] })}
-                    />
-                  </div>
+                  <SortablePhotoGrid
+                    className="grid grid-cols-3 gap-2 sm:grid-cols-4"
+                    urls={h.images ?? []}
+                    onReorder={(images) => updateArr(setDraft, "hotels", i, { images })}
+                    renderTile={(u, j) => (
+                      // The square lives on the wrapper, not the image, so a
+                      // dead link (easy to paste) still holds its tile.
+                      <div className="relative aspect-square overflow-hidden rounded-lg bg-sand-200">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={u} alt="" draggable={false} className="pointer-events-none h-full w-full object-cover" />
+                        {/* Position, so the running order is readable at a glance. */}
+                        <span className="absolute left-1 top-1 rounded-full bg-ink/70 px-1.5 py-0.5 text-[0.55rem] font-semibold text-sand-50">
+                          {j + 1}
+                        </span>
+                        <PhotoRemoveBtn
+                          label={`Remove photo ${j + 1}`}
+                          onClick={() => updateArr(setDraft, "hotels", i, { images: (h.images ?? []).filter((_, k) => k !== j) })}
+                        />
+                      </div>
+                    )}
+                    trailing={
+                      <PhotoUpload
+                        draftId={draft.id}
+                        slot={`hotel-${i}-${(h.images ?? []).length}`}
+                        url=""
+                        compact
+                        multiple
+                        onUploaded={(u) => updateArr(setDraft, "hotels", i, { images: [...(h.images ?? []), u] })}
+                        onUploadedMany={(urls) => updateArr(setDraft, "hotels", i, { images: [...(h.images ?? []), ...urls] })}
+                      />
+                    }
+                  />
                   {/* The compact tile has no room for the URL fallback, so it sits here. */}
                   <div className="mt-2">
                     <UrlPasteRow
@@ -622,25 +598,36 @@ function StepContent({
           <Field label="Hero photo" hint="The one image that sells the whole experience.">
             <PhotoUpload draftId={draft.id} slot="hero" url={draft.heroImageUrl} onUploaded={(u) => set("heroImageUrl", u)} onClear={() => set("heroImageUrl", "")} />
           </Field>
-          <Field label="Gallery" hint="A handful of images that tell the story — select several at once to add them together.">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {draft.galleryUrls.map((u, i) => (
-                <div key={i} className="relative">
+          <Field label="Gallery" hint="A handful of images that tell the story — select several at once to add them together. Drag to reorder (on a phone, press and hold first).">
+            <SortablePhotoGrid
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+              urls={draft.galleryUrls}
+              onReorder={(next) => set("galleryUrls", next)}
+              renderTile={(u, i) => (
+                <div className="relative aspect-square overflow-hidden rounded-lg bg-sand-200">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={u} alt="" className="aspect-square w-full rounded-lg object-cover" />
-                  <button onClick={() => set("galleryUrls", draft.galleryUrls.filter((_, j) => j !== i))} className="absolute right-1 top-1 rounded-full bg-ink/70 px-2 py-0.5 text-[0.6rem] uppercase tracking-eyebrow text-sand-50">Remove</button>
+                  <img src={u} alt="" draggable={false} className="pointer-events-none h-full w-full object-cover" />
+                  <span className="absolute left-1 top-1 rounded-full bg-ink/70 px-1.5 py-0.5 text-[0.55rem] font-semibold text-sand-50">
+                    {i + 1}
+                  </span>
+                  <PhotoRemoveBtn
+                    label={`Remove photo ${i + 1}`}
+                    onClick={() => set("galleryUrls", draft.galleryUrls.filter((_, j) => j !== i))}
+                  />
                 </div>
-              ))}
-              <PhotoUpload
-                draftId={draft.id}
-                slot={`g${draft.galleryUrls.length}`}
-                url=""
-                compact
-                multiple
-                onUploaded={(u) => set("galleryUrls", [...draft.galleryUrls, u])}
-                onUploadedMany={(urls) => set("galleryUrls", [...draft.galleryUrls, ...urls])}
-              />
-            </div>
+              )}
+              trailing={
+                <PhotoUpload
+                  draftId={draft.id}
+                  slot={`g${draft.galleryUrls.length}`}
+                  url=""
+                  compact
+                  multiple
+                  onUploaded={(u) => set("galleryUrls", [...draft.galleryUrls, u])}
+                  onUploadedMany={(urls) => set("galleryUrls", [...draft.galleryUrls, ...urls])}
+                />
+              }
+            />
             <GalleryUrlAdd onAdd={(u) => set("galleryUrls", [...draft.galleryUrls, u])} />
           </Field>
           <p className="text-xs text-ink-muted">Photos are optional to save a draft; add them before you submit for the best listing. You can upload a file or paste an image link from the web.</p>
@@ -1124,21 +1111,22 @@ export function UrlPasteRow({ onAdd, label }: { onAdd: (u: string) => void; labe
 }
 
 /** A small move-earlier / move-later control for ordering photos. */
-function NudgeBtn({ dir, disabled, label, onClick }: { dir: "left" | "right"; disabled: boolean; label: string; onClick: () => void }) {
+/** ✕ on a photo tile. Stops pointer/key events so it never starts a drag. */
+function PhotoRemoveBtn({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
       aria-label={label}
-      title={label}
-      className={cn(
-        "rounded-full bg-ink/70 p-1 text-sand-50 hover:bg-ink",
-        disabled && "pointer-events-none opacity-0",
-      )}
+      title="Remove"
+      onClick={onClick}
+      onPointerDown={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+      className="absolute right-1 top-1 rounded-full bg-ink/70 p-1 text-sand-50 hover:bg-ink"
     >
       <svg viewBox="0 0 20 20" aria-hidden className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-        <path d={dir === "left" ? "M12.5 4L6.5 10l6 6" : "M7.5 4l6 6-6 6"} />
+        <path d="M5 5l10 10M15 5L5 15" />
       </svg>
     </button>
   );
