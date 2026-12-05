@@ -139,6 +139,8 @@ export interface Experience {
   priceFromMinor: number;
   maxGroupSize: number;
   heroImageSeed: string;
+  /** Where the hero crops around (percent). Unset = centre. */
+  heroFocal?: { x: number; y: number };
   gallerySeeds: string[];
   /** Rich narrative sections. */
   forYouIf: string[];

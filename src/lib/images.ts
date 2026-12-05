@@ -31,3 +31,28 @@ export function hero(seed: string): string {
 export function portrait(seed: string): string {
   return img(seed, 600, 720);
 }
+
+/**
+ * Focus point for a photo, in percent of its width/height (0–100). The hero is
+ * shown in very different shapes — a wide desktop banner, a tall phone banner,
+ * portrait and landscape cards — so instead of one fixed crop the host picks
+ * the spot that must stay in view, and every shape crops around it.
+ */
+export interface Focal {
+  x: number;
+  y: number;
+}
+
+/** Clamp/round a focus point; returns undefined for missing or centred points. */
+export function cleanFocal(f: Partial<Focal> | null | undefined): Focal | undefined {
+  if (!f || typeof f.x !== "number" || typeof f.y !== "number" || !isFinite(f.x) || !isFinite(f.y)) return undefined;
+  const c = (n: number) => Math.round(Math.min(100, Math.max(0, n)));
+  const out = { x: c(f.x), y: c(f.y) };
+  return out.x === 50 && out.y === 50 ? undefined : out;
+}
+
+/** `style` for an object-cover image so it crops around the focus point. */
+export function focalStyle(f: Partial<Focal> | null | undefined): { objectPosition: string } | undefined {
+  const c = cleanFocal(f);
+  return c ? { objectPosition: `${c.x}% ${c.y}%` } : undefined;
+}

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth/session";
 import { getMyTrips, bookingDates } from "@/lib/data/bookings";
 import { getBrand } from "@/lib/brand/server";
-import { img } from "@/lib/images";
+import { img, focalStyle } from "@/lib/images";
 import { formatMoney } from "@/lib/money";
 import { formatDateRange, formatFullDate } from "@/lib/utils";
 import { StatusPill } from "@/components/dashboard/StatusPill";
@@ -43,7 +43,7 @@ export default async function AccountPage() {
               className="group flex flex-col overflow-hidden rounded-xl2 border border-ink/10 bg-sand-50 transition-all hover:shadow-soft sm:flex-row"
             >
               <div className="relative h-40 w-full flex-none sm:h-auto sm:w-64">
-                <Image src={img(t.experience.heroImageSeed, 500, 400)} alt={t.experience.name} fill sizes="256px" className="object-cover" />
+                <Image src={img(t.experience.heroImageSeed, 500, 400)} style={focalStyle(t.experience.heroFocal)} alt={t.experience.name} fill sizes="256px" className="object-cover" />
               </div>
               <div className="flex flex-1 flex-col justify-between gap-4 p-6">
                 <div>

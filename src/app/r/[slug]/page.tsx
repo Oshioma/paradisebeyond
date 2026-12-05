@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublicExperienceBySlug, getMarketplaceExperiences, getHost } from "@/lib/data/repository";
 import { subdomainLabel, siteUrl } from "@/lib/siteUrl";
 import type { Experience, Host } from "@/lib/types";
-import { hero } from "@/lib/images";
+import { hero, focalStyle } from "@/lib/images";
 import { formatFrom } from "@/lib/money";
 import { getCategory, categoryLabel } from "@/lib/data/categories";
 import { VerifiedBadge } from "@/components/ui/Badge";
@@ -104,7 +104,7 @@ export default async function MicrositePage({ params }: { params: { slug: string
 
       {/* Hero */}
       <section className="relative flex min-h-[72vh] items-end overflow-hidden">
-        <Image src={hero(e.heroImageSeed)} alt={e.name} fill priority sizes="100vw" className="object-cover" />
+        <Image src={hero(e.heroImageSeed)} style={focalStyle(e.heroFocal)} alt={e.name} fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" />
         <div className="container-editorial relative w-full pb-14 pt-24 text-sand-50">
           {/* Owner-only "Edit this retreat" — renders nothing for guests. */}

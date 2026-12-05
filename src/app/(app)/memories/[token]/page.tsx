@@ -9,7 +9,7 @@ import {
   hasContactReview,
 } from "@/lib/memories/store";
 import { getExperienceBySlug, getHost } from "@/lib/data/repository";
-import { hero } from "@/lib/images";
+import { hero, focalStyle } from "@/lib/images";
 import { siteUrl } from "@/lib/siteUrl";
 import { GuestPhotoUploader, GuestReviewForm } from "@/components/memories/GuestMemories";
 
@@ -64,7 +64,7 @@ export default async function MemoriesPage({ params }: { params: { token: string
       </header>
 
       <section className="relative flex min-h-[38vh] items-end overflow-hidden">
-        <Image src={hero(e.heroImageSeed)} alt={e.name} fill priority sizes="100vw" className="object-cover" />
+        <Image src={hero(e.heroImageSeed)} style={focalStyle(e.heroFocal)} alt={e.name} fill priority sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent" />
         <div className="container-editorial relative w-full pb-10 pt-20 text-sand-50">
           <p className="eyebrow text-sand-100/90">{e.location}</p>
