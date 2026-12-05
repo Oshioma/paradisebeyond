@@ -524,13 +524,20 @@ function StepContent({
       const days = draft.itinerary.length ? draft.itinerary : resizeItinerary(draft);
       if (!draft.itinerary.length) setTimeout(() => set("itinerary", days), 0);
       return (
-        <Field label={`Day-by-day (${draft.duration} days)`} hint="A title per day, an optional one-line summary, plus the moments in it.">
+        <Field label={`Day-by-day (${draft.duration} days)`} hint="A title per day, an optional one-line summary, plus the moments in it. Use ↑ ↓ to reorder days or moments.">
           <div className="space-y-3">
             {days.map((d, i) => (
               <div key={d.day} className="rounded-xl border border-ink/10 p-4">
                 <div className="flex items-center gap-3">
                   <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-clay-500 text-xs font-semibold text-sand-50">{d.day}</span>
                   <input className={inp} placeholder={`Day ${d.day} title — e.g. Arrive`} value={d.title} onChange={(e) => updateArr(setDraft, "itinerary", i, { title: e.target.value })} />
+                  {/* Move the whole day's content; day numbers stay 1…N in order. */}
+                  <MoveBtns
+                    label={`day ${d.day}`}
+                    index={i}
+                    count={days.length}
+                    onMove={(to) => set("itinerary", moveInArray(days, i, to).map((x, n) => ({ ...x, day: n + 1 })))}
+                  />
                 </div>
                 {/* Shown under the day title on the listing. "Draft with AI" fills this
                     in, so it must be editable (and clearable) here. */}
@@ -538,7 +545,7 @@ function StepContent({
                   <textarea rows={2} className={cn(inp, "py-2 text-sm")} placeholder="Optional summary shown under the day title — leave blank to hide" value={d.summary ?? ""} onChange={(e) => updateArr(setDraft, "itinerary", i, { summary: e.target.value })} />
                 </div>
                 <div className="mt-3 pl-10">
-                  <ListEditor items={d.items} onChange={(items) => updateArr(setDraft, "itinerary", i, { items })} placeholder="Airport pickup" small />
+                  <ListEditor items={d.items} onChange={(items) => updateArr(setDraft, "itinerary", i, { items })} placeholder="Airport pickup" small reorderable />
                 </div>
               </div>
             ))}
@@ -786,7 +793,7 @@ export function Sub({ label, children }: { label: string; children: React.ReactN
   return <label className="block"><span className="mb-1 block text-[0.66rem] uppercase tracking-eyebrow text-ink-muted">{label}</span>{children}</label>;
 }
 
-export function ListEditor({ items, onChange, placeholder, textarea, small }: { items: string[]; onChange: (v: string[]) => void; placeholder?: string; textarea?: boolean; small?: boolean }) {
+export function ListEditor({ items, onChange, placeholder, textarea, small, reorderable }: { items: string[]; onChange: (v: string[]) => void; placeholder?: string; textarea?: boolean; small?: boolean; reorderable?: boolean }) {
   return (
     <div className="space-y-2">
       {items.map((it, i) => (
@@ -794,6 +801,9 @@ export function ListEditor({ items, onChange, placeholder, textarea, small }: { 
           {textarea
             ? <textarea rows={2} className={inp} value={it} placeholder={placeholder} onChange={(e) => onChange(items.map((x, j) => j === i ? e.target.value : x))} />
             : <input className={cn(inp, small && "py-2 text-sm")} value={it} placeholder={placeholder} onChange={(e) => onChange(items.map((x, j) => j === i ? e.target.value : x))} />}
+          {reorderable && items.length > 1 && (
+            <MoveBtns label={`item ${i + 1}`} index={i} count={items.length} onMove={(to) => onChange(moveInArray(items, i, to))} />
+          )}
           <RemoveBtn onClick={() => onChange(items.filter((_, j) => j !== i))} />
         </div>
       ))}
@@ -871,6 +881,16 @@ export function Toggle({ label, on, onClick }: { label: string; on: boolean; onC
 
 export function AddBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return <button onClick={onClick} className="rounded-full border border-dashed border-ink/25 px-4 py-2 text-xs uppercase tracking-eyebrow text-ink-muted hover:border-ink/50 hover:text-ink">+ {children}</button>;
+}
+/** ↑ / ↓ buttons that move an entry one place within its list. */
+export function MoveBtns({ index, count, onMove, label }: { index: number; count: number; onMove: (to: number) => void; label: string }) {
+  const btn = "flex h-8 w-7 items-center justify-center rounded-full text-ink-muted hover:bg-ink/5 hover:text-ink disabled:pointer-events-none disabled:opacity-25";
+  return (
+    <div className="mt-1 flex flex-none items-center">
+      <button type="button" onClick={() => onMove(index - 1)} disabled={index === 0} aria-label={`Move ${label} up`} title="Move up" className={btn}>↑</button>
+      <button type="button" onClick={() => onMove(index + 1)} disabled={index === count - 1} aria-label={`Move ${label} down`} title="Move down" className={btn}>↓</button>
+    </div>
+  );
 }
 export function RemoveBtn({ onClick }: { onClick: () => void }) {
   return <button onClick={onClick} aria-label="Remove" className="mt-1 flex h-8 w-8 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-clay-500/10 hover:text-clay-600">✕</button>;
