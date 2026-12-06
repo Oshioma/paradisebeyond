@@ -93,3 +93,10 @@ describe("buildContent — hero focus point", () => {
     expect(buildContent(draftWith({ heroFocal: { x: 50, y: 50 } }), "test-retreat", []).heroFocal).toBeUndefined();
   });
 });
+
+describe("buildContent — price unit", () => {
+  it("publishes per room when chosen, and nothing (= per person) otherwise", () => {
+    expect(buildContent(draftWith({ priceUnit: "room" }), "t", []).priceUnit).toBe("room");
+    expect(buildContent(draftWith({}), "t", []).priceUnit).toBeUndefined();
+  });
+});

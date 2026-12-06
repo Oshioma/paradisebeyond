@@ -105,6 +105,8 @@ export interface RetreatDraft {
   flightsNote?: string;
   // 13 Photos
   heroImageUrl: string;
+  /** How the price (and deposit) is charged. Unset = per person. */
+  priceUnit?: "person" | "room";
   /** Hero focus point in percent (0–100); unset = centre. */
   heroFocal?: { x: number; y: number };
   galleryUrls: string[];

@@ -570,7 +570,7 @@ function StepContent({
                   <select className={inp} value={r.occupancy} onChange={(e) => updateArr(setDraft, "rooms", i, { occupancy: e.target.value as never })}>
                     <option value="shared">Shared</option><option value="private">Private</option><option value="single">Single</option>
                   </select>
-                  <Sub label="Rate + USD"><input type="number" min={0} inputMode="numeric" placeholder="0" className={inp} value={r.priceDeltaUsd || ""} onChange={(e) => updateArr(setDraft, "rooms", i, { priceDeltaUsd: Number(e.target.value) })} /></Sub>
+                  <Sub label={`Rate + USD ${draft.priceUnit === "room" ? "per room" : "pp"}`}><input type="number" min={0} inputMode="numeric" placeholder="0" className={inp} value={r.priceDeltaUsd || ""} onChange={(e) => updateArr(setDraft, "rooms", i, { priceDeltaUsd: Number(e.target.value) })} /></Sub>
                 </div>
               </div>
             ))}
@@ -581,7 +581,19 @@ function StepContent({
     case 9:
       return (
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Starting price (per person)"><MoneyInput value={draft.priceFromUsd} onChange={(v) => set("priceFromUsd", v)} currency={draft.currency} /></Field>
+          <Field
+            label="Price is charged"
+            hint={draft.priceUnit === "room"
+              ? "One price per booking: covers the room whether one or two guests share it (single rooms: one guest). The deposit is per room too."
+              : "Each guest pays the price. The deposit is per person too."}
+          >
+            <select className={inp} value={draft.priceUnit === "room" ? "room" : "person"} onChange={(e) => set("priceUnit", e.target.value === "room" ? "room" : undefined)}>
+              <option value="person">Per person</option>
+              <option value="room">Per room</option>
+            </select>
+          </Field>
+          <div className="hidden sm:block" />
+          <Field label={`Starting price (${draft.priceUnit === "room" ? "per room" : "per person"})`}><MoneyInput value={draft.priceFromUsd} onChange={(v) => set("priceFromUsd", v)} currency={draft.currency} /></Field>
           <Field label="Currency">
             <select className={inp} value={draft.currency} onChange={(e) => set("currency", e.target.value)}>
               {["USD", "EUR", "GBP"].map((c) => <option key={c} value={c}>{c}</option>)}
@@ -593,7 +605,7 @@ function StepContent({
       return (
         <div className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Deposit to reserve (per person)"><MoneyInput value={draft.depositUsd} onChange={(v) => set("depositUsd", v)} currency={draft.currency} /></Field>
+            <Field label={`Deposit to reserve (${draft.priceUnit === "room" ? "per room" : "per person"})`}><MoneyInput value={draft.depositUsd} onChange={(v) => set("depositUsd", v)} currency={draft.currency} /></Field>
             <Field label="Balance due (days before start)"><input type="number" min={0} inputMode="numeric" placeholder="60" className={inp} value={draft.balanceDueDays || ""} onChange={(e) => set("balanceDueDays", Number(e.target.value))} /></Field>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -783,7 +795,7 @@ function Preview({ draft }: { draft: RetreatDraft }) {
         <p className="mt-1 text-ink-muted">{draft.strapline}</p>
         <div className="mt-4 flex flex-wrap gap-4 text-sm text-ink-soft">
           <span>{draft.duration} days</span>
-          <span>From {draft.currency} {draft.priceFromUsd || "—"} pp</span>
+          <span>From {draft.currency} {draft.priceFromUsd || "—"} {draft.priceUnit === "room" ? "per room" : "pp"}</span>
           <span>{draft.departures.filter((d) => d.startDate).length} departures</span>
           <span>Max {groupSizeOf(draft)}</span>
         </div>

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { priceUnitLabel, priceUnitOf } from "@/lib/booking/pricing";
 import { getPublicExperienceBySlug } from "@/lib/data/repository";
 import { brandFromParams, type SiteParams } from "@/lib/brand/site";
 import { contributionLine, priceLine } from "@/lib/offgrid/summary";
@@ -21,7 +22,7 @@ export default async function Image({ params }: { params: SiteParams & { slug: s
   const name = e?.name ?? brand.name;
   const strapline = e?.strapline ?? (og ? "Help out. Learn. Live differently." : "Come for more than a holiday.");
   const location = e?.location ?? "";
-  const price = e ? (og ? priceLine(og, e.currency) : `From ${formatFrom(e.priceFromMinor, e.currency)} pp`) : "";
+  const price = e ? (og ? priceLine(og, e.currency) : `From ${formatFrom(e.priceFromMinor, e.currency)} ${priceUnitLabel(priceUnitOf(e), true)}`) : "";
   const duration = e ? (og ? contributionLine(og) : `${e.duration} days`) : "";
   const background = brand.theme === "earth"
     ? "linear-gradient(135deg, #152016 0%, #2c4029 55%, #9a6b40 140%)"

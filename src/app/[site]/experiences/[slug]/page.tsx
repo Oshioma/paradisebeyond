@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { priceUnitLabel, priceUnitOf } from "@/lib/booking/pricing";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,7 +62,7 @@ export async function generateMetadata({
     };
   }
   const next = upcomingDeparture(e);
-  const desc = `${e.duration}-day ${e.location} experience. ${e.strapline} From ${formatFrom(e.priceFromMinor, e.currency)} pp.`;
+  const desc = `${e.duration}-day ${e.location} experience. ${e.strapline} From ${formatFrom(e.priceFromMinor, e.currency)} ${priceUnitLabel(priceUnitOf(e))}.`;
   return {
     title: e.name,
     description: desc,
@@ -158,7 +159,7 @@ export default async function ExperiencePage({
               </span>
             )}
             <span className="inline-flex items-center gap-1.5">
-              From {formatFrom(e.priceFromMinor, e.currency)} pp
+              From {formatFrom(e.priceFromMinor, e.currency)} {priceUnitLabel(priceUnitOf(e), true)}
             </span>
             {rsum.count > 0 && (
               <span className="inline-flex items-center gap-1.5">
@@ -178,7 +179,7 @@ export default async function ExperiencePage({
 
           {/* Sticky reserve */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <ReservePanel departures={e.departures} currency={e.currency} />
+            <ReservePanel departures={e.departures} currency={e.currency} priceUnit={priceUnitOf(e)} />
             {destination && (
               <Link
                 href={`/destinations/${destination.slug}`}
