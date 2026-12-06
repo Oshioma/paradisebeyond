@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { Departure, Experience } from "@/lib/types";
 import { formatMoney } from "@/lib/money";
 import { formatDateRange } from "@/lib/utils";
-import { priceBooking } from "@/lib/booking/pricing";
+import { maxGuestsPerRoom, priceBooking, priceUnitLabel, priceUnitOf } from "@/lib/booking/pricing";
 import { cn } from "@/lib/utils";
 import { createBooking, checkPromo } from "@/app/(app)/book/[departureId]/actions";
 
@@ -20,9 +20,9 @@ export function BookingFlow({
   isAuthed?: boolean;
   loginHref?: string;
 }) {
-  const maxGuests = Math.max(1, Math.min(departure.spacesRemaining, 6));
+  const unit = priceUnitOf(experience);
   const [roomId, setRoomId] = useState(experience.stay.roomTypes[0]?.id ?? "");
-  const [guests, setGuests] = useState(1);
+  const [guestsWanted, setGuests] = useState(1);
   const [payFull, setPayFull] = useState(false);
   const [pending, startTransition] = useTransition();
   const [promoCode, setPromoCode] = useState("");
@@ -31,6 +31,10 @@ export function BookingFlow({
   const [checking, startChecking] = useTransition();
 
   const room = experience.stay.roomTypes.find((r) => r.id === roomId) ?? experience.stay.roomTypes[0];
+  // Per room: one booking is one room, so guests are capped by what the room
+  // sleeps. Per person: by the spaces left (and a sane maximum).
+  const maxGuests = Math.max(1, Math.min(departure.spacesRemaining, unit === "room" ? maxGuestsPerRoom(room) : 6));
+  const guests = Math.min(guestsWanted, maxGuests);
   const breakdown = useMemo(
     () => priceBooking(experience, departure, room, guests),
     [experience, departure, room, guests],
@@ -90,7 +94,7 @@ export function BookingFlow({
                   <p className={cn("text-sm", r.id === roomId ? "text-sand-100/80" : "text-ink-muted")}>{r.description}</p>
                 </div>
                 <span className="text-sm">
-                  {r.priceDeltaMinor === 0 ? "Included" : `+${formatMoney(r.priceDeltaMinor, c, { showDecimals: false })}`}
+                  {r.priceDeltaMinor === 0 ? "Included" : `+${formatMoney(r.priceDeltaMinor, c, { showDecimals: false })} ${priceUnitLabel(unit, true)}`}
                 </span>
               </button>
             ))}
@@ -100,7 +104,11 @@ export function BookingFlow({
         <Step n={2} title="Guests">
           <div className="flex items-center gap-4">
             <Stepper value={guests} setValue={(v) => { setGuests(v); if (applied) { setApplied(null); setPromoMsg("Guests changed — re-apply your code."); } }} min={1} max={maxGuests} />
-            <p className="text-sm text-ink-muted">{departure.spacesRemaining} spaces remaining on this departure</p>
+            <p className="text-sm text-ink-muted">
+              {unit === "room"
+                ? `The price is per room — up to ${maxGuestsPerRoom(room)} ${maxGuestsPerRoom(room) === 1 ? "guest" : "guests"} in the ${room.name}.`
+                : `${departure.spacesRemaining} spaces remaining on this departure`}
+            </p>
           </div>
         </Step>
 
@@ -134,7 +142,10 @@ export function BookingFlow({
           </p>
 
           <dl className="mt-5 space-y-2 border-t border-ink/10 pt-5 text-sm">
-            <Row label={`${room.name} × ${guests}`} value={formatMoney(breakdown.perGuestMinor * guests, c)} />
+            <Row
+              label={unit === "room" ? `${room.name} · 1 room, ${guests} ${guests === 1 ? "guest" : "guests"}` : `${room.name} × ${guests}`}
+              value={formatMoney(breakdown.subtotalMinor, c)}
+            />
             {discount > 0 && (
               <Row label={`Discount (${applied?.code})`} value={`− ${formatMoney(discount, c)}`} />
             )}

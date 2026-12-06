@@ -108,6 +108,7 @@ export function buildContent(draft: RetreatDraft, slug: string, hostSlugs: strin
     maxGroupSize: groupSizeOf(draft),
     heroImageSeed: heroSeed,
     ...(cleanFocal(draft.heroFocal) ? { heroFocal: cleanFocal(draft.heroFocal) } : {}),
+    ...(draft.priceUnit === "room" ? { priceUnit: "room" as const } : {}),
     gallerySeeds,
     forYouIf: (draft.idealGuest ?? []).filter(Boolean),
     story: (draft.story ?? []).filter(Boolean),

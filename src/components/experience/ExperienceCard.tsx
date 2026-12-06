@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { priceUnitLabel, priceUnitOf } from "@/lib/booking/pricing";
 import Link from "next/link";
 import type { Experience } from "@/lib/types";
 import { img, focalStyle } from "@/lib/images";
@@ -86,7 +87,7 @@ export function ExperienceCard({
               <p className="text-[0.66rem] uppercase tracking-eyebrow text-ink-muted">From</p>
               <p className="font-display text-lg font-semibold text-ink">
                 {formatFrom(e.priceFromMinor, e.currency)}
-                <span className="ml-1 text-xs font-normal text-ink-muted">pp</span>
+                <span className="ml-1 text-xs font-normal text-ink-muted">{priceUnitLabel(priceUnitOf(e), true)}</span>
               </p>
             </div>
             {host && (

@@ -139,6 +139,9 @@ export interface Experience {
   priceFromMinor: number;
   maxGroupSize: number;
   heroImageSeed: string;
+  /** How the price is charged: per person (default) or per room (one price
+   *  per booking/room, whoever shares it). */
+  priceUnit?: "person" | "room";
   /** Where the hero crops around (percent). Unset = centre. */
   heroFocal?: { x: number; y: number };
   gallerySeeds: string[];

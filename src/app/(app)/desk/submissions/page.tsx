@@ -58,7 +58,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
                   <p className="text-sm text-ink-muted">{s.hostName} · {s.duration} days · {s.locationLabel}</p>
                 </div>
                 <div className="text-right text-sm">
-                  <p className="font-medium text-ink">{s.currency} {s.priceFromUsd} pp</p>
+                  <p className="font-medium text-ink">{s.currency} {s.priceFromUsd} {s.priceUnit === "room" ? "per room" : "pp"}</p>
                   <p className="text-ink-muted">{s.departures.filter((d) => d.startDate).length} departures · max {s.maxGroupSize}</p>
                   <Link href={`/studio/retreats/new?id=${s.id}`} className="mt-1 inline-block text-xs uppercase tracking-eyebrow text-ocean-700 hover:underline">
                     Edit in builder →

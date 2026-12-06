@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { priceUnitLabel, priceUnitOf } from "@/lib/booking/pricing";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getPublicExperienceBySlug, getMarketplaceExperiences, getHost } from "@/lib/data/repository";
@@ -120,7 +121,7 @@ export default async function MicrositePage({ params }: { params: { slug: string
             <a href="#reserve" style={{ backgroundColor: brand }} className="rounded-full px-7 py-3.5 text-sm uppercase tracking-[0.16em] text-sand-50 shadow-soft">
               Reserve your place
             </a>
-            <span className="text-sand-100/90">{e.duration} days · from {formatFrom(e.priceFromMinor, e.currency)} pp</span>
+            <span className="text-sand-100/90">{e.duration} days · from {formatFrom(e.priceFromMinor, e.currency)} {priceUnitLabel(priceUnitOf(e), true)}</span>
           </div>
         </div>
       </section>
@@ -131,7 +132,7 @@ export default async function MicrositePage({ params }: { params: { slug: string
           <ExperienceBody e={e} hosts={hosts} reviews={reviews} accent={brand} guestPhotos={guestPhotos} />
         </div>
         <aside id="reserve" className="scroll-mt-24 lg:sticky lg:top-20 lg:self-start">
-          <ReservePanel departures={e.departures} currency={e.currency} accent={brand} />
+          <ReservePanel departures={e.departures} currency={e.currency} priceUnit={priceUnitOf(e)} accent={brand} />
         </aside>
       </div>
 

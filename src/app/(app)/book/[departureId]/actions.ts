@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getAllExperiences } from "@/lib/data/repository";
-import { findByDeparture, priceBooking, feeForPayment } from "@/lib/booking/pricing";
+import { findByDeparture, priceBooking, feeForPayment, maxGuestsPerRoom, priceUnitOf } from "@/lib/booking/pricing";
 import { getActiveCommissionBps } from "@/lib/booking/commission";
 import { getPaymentProvider } from "@/lib/payments";
 import { money, splitCommission } from "@/lib/money";
@@ -100,6 +100,9 @@ export async function createBooking(formData: FormData) {
   }
 
   const room = experience.stay.roomTypes.find((r) => r.id === roomId) ?? experience.stay.roomTypes[0];
+  // Per-room pricing charges one room per booking, so never let more guests
+  // into it than the room sleeps (the page caps this too; this is the guard).
+  if (priceUnitOf(experience) === "room" && guests > maxGuestsPerRoom(room)) redirect(errorDest);
 
   const activeBps = await getActiveCommissionBps(experience.destinationSlug);
   const raw = priceBooking(experience, departure, room, guests, activeBps);

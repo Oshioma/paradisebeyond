@@ -1,5 +1,6 @@
 "use client";
 
+import { priceUnitLabel, type PriceUnit } from "@/lib/booking/pricing";
 import Link from "next/link";
 import { useState } from "react";
 import type { Departure } from "@/lib/types";
@@ -10,10 +11,13 @@ import { cn } from "@/lib/utils";
 export function ReservePanel({
   departures,
   currency,
+  priceUnit = "person",
   accent,
 }: {
   departures: Departure[];
   currency: string;
+  /** Per person (default) or per room — shown next to the price and deposit. */
+  priceUnit?: PriceUnit;
   /** Optional brand colour for the primary Reserve button (host microsite). */
   accent?: string;
 }) {
@@ -40,7 +44,7 @@ export function ReservePanel({
           <p className="text-[0.66rem] uppercase tracking-eyebrow text-ink-muted">From</p>
           <p className="font-display text-3xl font-semibold text-ink">
             {formatMoney(selected.priceFromMinor, currency, { showDecimals: false })}
-            <span className="ml-1.5 text-sm font-normal text-ink-muted">per person</span>
+            <span className="ml-1.5 text-sm font-normal text-ink-muted">{priceUnitLabel(priceUnit)}</span>
           </p>
         </div>
       </div>
@@ -77,7 +81,7 @@ export function ReservePanel({
       </div>
 
       <dl className="mt-5 space-y-2 border-t border-ink/10 pt-5 text-sm">
-        <Row label="Deposit to reserve" value={formatMoney(selected.depositMinor, currency)} />
+        <Row label={`Deposit to reserve (${priceUnitLabel(priceUnit)})`} value={formatMoney(selected.depositMinor, currency)} />
         <Row
           label="Balance due"
           value={`${selected.balanceDueDays} days before`}
