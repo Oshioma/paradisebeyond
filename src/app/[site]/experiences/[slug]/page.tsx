@@ -154,7 +154,7 @@ export default async function ExperiencePage({
             </span>
             {next && (
               <span className="inline-flex items-center gap-1.5">
-                <CalIcon /> Next {formatDateRange(next.startDate, next.endDate)}
+                <CalIcon /> {formatDateRange(next.startDate, next.endDate)}
               </span>
             )}
             <span className="inline-flex items-center gap-1.5">
