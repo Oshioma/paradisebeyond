@@ -10,18 +10,26 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-/** "12–18 October" or "28 Feb – 6 Mar" style range. */
+/**
+ * The one date-range format used across the site, emails and checkout — always
+ * with the year, months in full:
+ *   same month  → "1–7 November 2027"
+ *   two months  → "28 February – 6 March 2027"
+ *   two years   → "28 December 2027 – 3 January 2028"
+ */
 export function formatDateRange(startIso: string, endIso: string): string {
-  const start = new Date(startIso + "T00:00:00Z");
-  const end = new Date(endIso + "T00:00:00Z");
+  const start = new Date(startIso.slice(0, 10) + "T00:00:00Z");
+  const end = new Date(endIso.slice(0, 10) + "T00:00:00Z");
   const sd = start.getUTCDate();
   const ed = end.getUTCDate();
   const sm = start.getUTCMonth();
   const em = end.getUTCMonth();
-  if (sm === em) {
-    return `${sd}–${ed} ${MONTHS[em]}`;
-  }
-  return `${sd} ${MONTHS[sm].slice(0, 3)} – ${ed} ${MONTHS[em].slice(0, 3)}`;
+  const sy = start.getUTCFullYear();
+  const ey = end.getUTCFullYear();
+  if (sy !== ey) return `${sd} ${MONTHS[sm]} ${sy} – ${ed} ${MONTHS[em]} ${ey}`;
+  if (sm !== em) return `${sd} ${MONTHS[sm]} – ${ed} ${MONTHS[em]} ${ey}`;
+  if (sd === ed) return `${sd} ${MONTHS[em]} ${ey}`;
+  return `${sd}–${ed} ${MONTHS[em]} ${ey}`;
 }
 
 export function formatFullDate(iso: string): string {
