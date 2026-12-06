@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { stayLengthLabel } from "@/lib/experience/nights";
 import Link from "next/link";
 import { img, portrait } from "@/lib/images";
 import { formatFrom } from "@/lib/money";
@@ -181,7 +182,7 @@ export function ExperienceBody({
           />
         )}
         <div className="mt-6 space-y-2">
-          <p className={eyebrowClass} style={eyebrowStyle}>Accommodation options · {e.duration} nights</p>
+          <p className={eyebrowClass} style={eyebrowStyle}>Accommodation options · {stayLengthLabel(e.departures, e.duration)}</p>
           {[...e.stay.roomTypes].sort((a, b) => a.priceDeltaMinor - b.priceDeltaMinor).map((r) => (
             <div key={r.id} className="flex items-center justify-between rounded-xl border border-ink/10 px-4 py-3">
               <div>
