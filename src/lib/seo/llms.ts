@@ -13,6 +13,14 @@ function clean(text: string, max = 280): string {
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 }
 
+/** "Fukichani, Zanzibar. A peaceful farm." from however the two were saved. */
+function about(e: Experience): string {
+  const parts = [e.location, e.strapline].map((s) => (s ?? "").trim().replace(/[.\s]+$/, "")).filter(Boolean);
+  if (!parts.length) return "";
+  const text = parts.join(". ");
+  return /[!?…]$/.test(text) ? text : `${text}.`;
+}
+
 const link = (name: string, url: string, text?: string) => `- [${clean(name, 120)}](${url})${text ? `: ${clean(text)}` : ""}`;
 
 /** Spend Time Off Grid: what a stay is, in the words people search with. */
@@ -42,7 +50,7 @@ export function llmsTxt(input: {
 
   lines.push(`## ${brand.terms.experiences[0].toUpperCase()}${brand.terms.experiences.slice(1)}`, "");
   if (experiences.length) {
-    lines.push(...experiences.map((e) => link(e.name, `${origin}/experiences/${e.slug}`, [e.location, e.strapline].filter(Boolean).join(". "))));
+    lines.push(...experiences.map((e) => link(e.name, `${origin}/experiences/${e.slug}`, about(e))));
   } else {
     lines.push(`New ${brand.terms.experiences} are being added. Browse them all at ${origin}/experiences.`);
   }
