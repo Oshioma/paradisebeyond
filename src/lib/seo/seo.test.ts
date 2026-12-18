@@ -31,6 +31,11 @@ describe("llms.txt", () => {
     expect(text).not.toContain("Demo stay");
   });
 
+  it("joins location and strapline cleanly, whatever spacing they were saved with", () => {
+    const text = llmsTxt({ brand: SPEND_TIME_OFF_GRID, origin, categories: [], experiences: [stay({ location: "Fukichani, Zanzibar ", strapline: "A peaceful syntropic farm" })] });
+    expect(text).toContain("): Fukichani, Zanzibar. A peaceful syntropic farm.");
+  });
+
   it("says stays are coming when none are live yet", () => {
     const text = llmsTxt({ brand: SPEND_TIME_OFF_GRID, origin, categories: [], experiences: [stay({ sample: true })] });
     expect(text).toContain(`New stays are being added. Browse them all at ${origin}/experiences.`);
